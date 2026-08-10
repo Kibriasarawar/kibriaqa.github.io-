@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kibria Sarawar — SQA Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2430;
+    --ink-deep:#141B24;
+    --paper:#F2EFE7;
+    --paper-dim:#E4E0D4;
+    --sage:#7C9473;
+    --sage-glow:#9CB392;
+    --rust:#B5563B;
+    --amber:#D9A441;
+    --muted:#8B93A0;
+    --line: rgba(242,239,231,0.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Source Serif 4', serif;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  ::selection{ background:var(--sage); color:var(--ink-deep); }
+  a{ color:inherit; }
+
+  .wrap{ max-width:920px; margin:0 auto; padding:0 28px; }
+
+  /* Ticker */
+  #ticker{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    background:rgba(20,27,36,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px; color:var(--muted);
+    padding:10px 20px;
+    display:flex; align-items:center; gap:10px;
+    white-space:nowrap; overflow:hidden;
+  }
+  #ticker .dot{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--sage); flex-shrink:0;
+    animation:pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+  #ticker-log{ display:flex; gap:22px; transition:transform .4s ease; }
+  #ticker-log span{ color:var(--sage-glow); }
+  #ticker-log span.pending{ color:var(--muted); opacity:.5; }
+
+  /* Hero */
+  .hero{ padding:120px 0 90px; position:relative; }
+  .hero .prompt{
+    font-family:'IBM Plex Mono', monospace; font-size:13px;
+    color:var(--sage-glow); margin-bottom:18px;
+  }
+  .hero .prompt::before{ content:"$ "; color:var(--muted); }
+  .hero h1{
+    font-size:clamp(38px, 6vw, 64px); font-weight:600;
+    line-height:1.08; letter-spacing:-0.01em; max-width:15ch;
+  }
+  .hero h1 .accent{ color:var(--sage-glow); font-style:italic; }
+  .hero .role-line{
+    margin-top:22px; font-family:'IBM Plex Mono', monospace;
+    font-size:14px; color:var(--muted);
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .hero .role-line .badge{
+    background:rgba(124,148,115,0.15); color:var(--sage-glow);
+    border:1px solid rgba(124,148,115,0.4);
+    padding:2px 9px; border-radius:3px; font-size:11px;
+  }
+  .hero p.sub{ margin-top:26px; max-width:56ch; font-size:18px; color:#D8D4C8; }
+  .hero .cta-row{ margin-top:38px; display:flex; gap:16px; flex-wrap:wrap; }
+  .btn{
+    font-family:'IBM Plex Mono', monospace; font-size:13px;
+    padding:12px 20px; border-radius:4px; border:1px solid var(--line);
+    cursor:pointer; transition:all .2s ease;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn.primary{ background:var(--sage); color:var(--ink-deep); border-color:var(--sage); font-weight:600;}
+  .btn.primary:hover{ background:var(--sage-glow); }
+  .btn.ghost{ color:var(--paper); }
+  .btn.ghost:hover{ border-color:var(--sage-glow); color:var(--sage-glow); }
+
+  /* Sections */
+  section{
+    padding:70px 0; border-top:1px solid var(--line);
+    opacity:0; transform:translateY(18px);
+    transition:opacity .6s ease, transform .6s ease;
+  }
+  section.in{ opacity:1; transform:translateY(0); }
+
+  .describe-tag{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--muted);
+    display:flex; align-items:center; gap:8px; margin-bottom:10px;
+  }
+  .describe-tag .kw{ color:var(--amber); }
+  .describe-tag .str{ color:var(--sage-glow); }
+
+  h2.section-title{ font-size:clamp(26px, 4vw, 34px); font-weight:600; margin-bottom:34px; display:flex; align-items:center; gap:10px;}
+
+  .check{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:20px; height:20px; border-radius:50%;
+    background:rgba(124,148,115,0.18); color:var(--sage-glow);
+    font-size:12px; flex-shrink:0;
+    opacity:0; transform:scale(.6);
+    transition:opacity .4s ease, transform .4s ease;
+  }
+  section.in .check{ opacity:1; transform:scale(1); }
+
+  /* About */
+  .about-grid{ display:grid; grid-template-columns:1.2fr 1fr; gap:40px; }
+  .about-grid p{ color:#D8D4C8; font-size:16px; }
+  .stat-block{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .stat{ border:1px solid var(--line); border-radius:6px; padding:18px; background:rgba(242,239,231,0.03); }
+  .stat .num{ font-family:'IBM Plex Mono', monospace; font-size:24px; color:var(--sage-glow); font-weight:600; }
+  .stat .label{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--muted); margin-top:4px; text-transform:uppercase; letter-spacing:.04em; }
+
+  /* Skills as grouped tags */
+  .skill-cat{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--amber);
+    text-transform:uppercase; letter-spacing:.06em; margin:26px 0 10px;
+  }
+  .skill-cat:first-child{ margin-top:0; }
+  .tag-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .tag-row span{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--paper);
+    border:1px solid var(--line); background:rgba(242,239,231,0.04);
+    padding:6px 11px; border-radius:4px;
+  }
+  .tag-row span::before{ content:"✓ "; color:var(--sage-glow); }
+
+  /* Experience timeline */
+  .timeline{ position:relative; padding-left:28px; }
+  .timeline::before{
+    content:""; position:absolute; left:6px; top:6px; bottom:6px;
+    width:1px; background:var(--line);
+  }
+  .job{ position:relative; margin-bottom:44px; }
+  .job:last-child{ margin-bottom:0; }
+  .job::before{
+    content:""; position:absolute; left:-28px; top:4px;
+    width:12px; height:12px; border-radius:50%;
+    background:var(--ink); border:2px solid var(--sage-glow);
+  }
+  .job .it-tag{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--muted); margin-bottom:6px; }
+  .job .it-tag .kw{ color:var(--amber); }
+  .job h3{ font-size:19px; font-weight:600; }
+  .job .meta{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--sage-glow);
+    margin:4px 0 12px;
+  }
+  .job ul{ list-style:none; display:flex; flex-direction:column; gap:6px; }
+  .job ul li{ font-size:14.5px; color:#D8D4C8; padding-left:18px; position:relative; }
+  .job ul li::before{ content:"▸"; position:absolute; left:0; color:var(--sage-glow); font-size:12px; top:3px; }
+
+  /* Projects */
+  .project-grid{ display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .project-card{
+    border:1px solid var(--line); border-radius:8px; padding:26px;
+    background:rgba(242,239,231,0.03);
+    transition:border-color .2s ease, transform .2s ease;
+  }
+  .project-card:hover{ border-color:rgba(124,148,115,0.5); transform:translateY(-3px); }
+  .project-card .it-tag{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--muted); margin-bottom:12px; }
+  .project-card .it-tag .kw{ color:var(--amber); }
+  .project-card h3{ font-size:17px; font-weight:600; margin-bottom:10px; }
+  .project-card p{ font-size:14px; color:var(--muted); margin-bottom:16px; }
+  .project-card .status{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--sage-glow); display:flex; align-items:center; gap:6px; }
+  .project-card .status .sq{ width:7px; height:7px; background:var(--sage-glow); border-radius:1px; }
+
+  /* Education / certifications */
+  .edu-grid{ display:grid; grid-template-columns:1fr 1fr; gap:30px; }
+  .edu-item{ margin-bottom:18px; }
+  .edu-item:last-child{ margin-bottom:0; }
+  .edu-item .deg{ font-size:16px; font-weight:600; }
+  .edu-item .school{ font-size:14px; color:var(--muted); margin-top:2px; }
+  .edu-item .yrs{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--sage-glow); margin-top:2px; }
+
+  /* Summary / contact */
+  .summary-box{ border:1px solid var(--sage); border-radius:8px; padding:34px; background:rgba(124,148,115,0.06); }
+  .summary-box .top-line{ font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--sage-glow); margin-bottom:6px; }
+  .summary-box h2{ font-size:clamp(24px,4vw,32px); margin-bottom:8px; }
+  .summary-box .meta{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--muted); margin-bottom:26px; }
+  .contact-row{ display:flex; gap:14px; flex-wrap:wrap; }
+
+  footer{ padding:36px 0 60px; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--muted); text-align:center; }
+
+  @media (max-width:720px){
+    .about-grid, .project-grid, .edu-grid{ grid-template-columns:1fr; }
+    .hero{ padding:150px 0 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="ticker">
+  <div class="dot"></div>
+  <div id="ticker-log" class="mono">
+    <span class="pending">$ npm run test:portfolio</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section class="hero in" style="border-top:none; opacity:1; transform:none;">
+    <div class="prompt">whoami</div>
+    <h1>Kibria Sarawar<br><span class="accent">breaks software for a living.</span></h1>
+    <div class="role-line">
+      <span class="badge">SQA Engineer</span>
+      <span>4+ yrs · manual, automation & API testing</span>
+      <span>Chattogram, Bangladesh</span>
+    </div>
+    <p class="sub">Software QA Engineer with 4+ years across manual testing, API testing, UI/UX validation, and end-to-end web application testing. I build test strategy, run risk-based and exploratory testing, manage the defect lifecycle, and mentor other QA engineers to ship higher-quality releases.</p>
+    <div class="cta-row">
+      <a href="#contact" class="btn primary">Run contact()</a>
+      <a href="#projects" class="btn ghost">View test cases →</a>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="describe-tag"><span class="kw">describe</span>(<span class="str">'SQA Engineer'</span>, () => {</div>
+    <h2 class="section-title"><span class="check">✓</span> About</h2>
+    <div class="about-grid">
+      <p>I'm a Software QA Engineer with 4+ years of experience in manual testing, API testing, UI/UX validation, and end-to-end web application testing. My work spans test planning, exploratory and risk-based testing, and defect lifecycle management inside Agile delivery teams. I've led release validation, mentored junior QA engineers, and introduced better defect-reporting and regression practices along the way.</p>
+      <div class="stat-block">
+        <div class="stat"><div class="num">4+</div><div class="label">Years in QA</div></div>
+        <div class="stat"><div class="num">3</div><div class="label">Companies</div></div>
+        <div class="stat"><div class="num">M+A</div><div class="label">Manual & automation</div></div>
+        <div class="stat"><div class="num">Agile</div><div class="label">SDLC / STLC</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="describe-tag"><span class="kw">describe</span>(<span class="str">'Skills'</span>, () => {</div>
+    <h2 class="section-title"><span class="check">✓</span> Assertions</h2>
+
+    <div class="skill-cat">QA Methodologies</div>
+    <div class="tag-row"><span>Agile/Scrum</span><span>SDLC/STLC</span><span>BDD (Cucumber)</span><span>POM</span><span>Test Strategy & Planning</span><span>Defect Triaging & Lifecycle Mgmt</span></div>
+
+    <div class="skill-cat">Automation — UI</div>
+    <div class="tag-row"><span>Selenium</span><span>Cypress</span><span>Playwright</span><span>Appium</span><span>Robot Framework</span><span>UiPath (RPA)</span></div>
+
+    <div class="skill-cat">Automation — API</div>
+    <div class="tag-row"><span>RestAssured</span><span>Postman (mocking & contract testing)</span><span>Newman</span></div>
+
+    <div class="skill-cat">Database Testing</div>
+    <div class="tag-row"><span>SQL</span><span>Data Validation & Integrity</span><span>CRUD Operations</span><span>DB Migrations</span><span>Schema & Stored Procedure Validation</span></div>
+
+    <div class="skill-cat">Performance & Security</div>
+    <div class="tag-row"><span>JMeter (Load/Stress/Endurance)</span><span>Gatling</span><span>Burp Suite</span><span>OWASP ZAP</span></div>
+
+    <div class="skill-cat">Fintech & Payments</div>
+    <div class="tag-row"><span>Payment Gateway Validation</span><span>Secure Transaction Flows</span><span>Authorization & Reconciliation</span></div>
+
+    <div class="skill-cat">DevOps & CI/CD</div>
+    <div class="tag-row"><span>Jenkins</span><span>GitHub Actions</span><span>Docker (pipeline understanding)</span></div>
+
+    <div class="skill-cat">Programming</div>
+    <div class="tag-row"><span>Java</span><span>JavaScript</span><span>C++</span></div>
+
+    <div class="skill-cat">Test & Defect Management</div>
+    <div class="tag-row"><span>JIRA</span><span>Zenhub</span><span>TestRail</span><span>Azure Board</span></div>
+
+    <div class="skill-cat">Mobile Testing</div>
+    <div class="tag-row"><span>Appium</span><span>TestFlight</span><span>Firebase Test Lab</span></div>
+  </section>
+
+  <section id="experience">
+    <div class="describe-tag"><span class="kw">describe</span>(<span class="str">'Experience'</span>, () => {</div>
+    <h2 class="section-title"><span class="check">✓</span> Job history (chronological)</h2>
+    <div class="timeline">
+
+      <div class="job">
+        <div class="it-tag"><span class="kw">it</span>('should deliver quality releases at Tekumo')</div>
+        <h3>SQA Engineer — Tekumo</h3>
+        <div class="meta">February 2024 – Present · Hybrid</div>
+        <ul>
+          <li>Executed end-to-end testing for web applications, ensuring seamless user journeys.</li>
+          <li>Validated UI/UX consistency across browsers and screen resolutions.</li>
+          <li>Performed exploratory and risk-based testing to uncover high-impact defects.</li>
+          <li>Prepared comprehensive test plans and test scenarios before sprint execution.</li>
+          <li>Led release validation and production smoke testing.</li>
+          <li>Improved QA process by introducing better defect reporting and regression practices.</li>
+          <li>Reviewed test cases prepared by junior QA engineers and coordinated testing across teams.</li>
+        </ul>
+      </div>
+
+      <div class="job">
+        <div class="it-tag"><span class="kw">it</span>('should cover complex web & mobile apps at Gain Solution')</div>
+        <h3>SQA Engineer — Gain Solution Ltd</h3>
+        <div class="meta">August 2023 – January 2024 · On-site</div>
+        <ul>
+          <li>Designed and executed manual and automated test suites for complex web and mobile applications.</li>
+          <li>Collaborated with cross-functional teams to define testing requirements, objectives, and test plans.</li>
+          <li>Conducted functional, regression, smoke, and exploratory testing to resolve critical issues pre-launch.</li>
+          <li>Contributed actively to Agile ceremonies, including sprint planning and reviews.</li>
+        </ul>
+      </div>
+
+      <div class="job">
+        <div class="it-tag"><span class="kw">it</span>('should build QA fundamentals at QUPS')</div>
+        <h3>Jr. Software QA Engineer — QUPS</h3>
+        <div class="meta">January 2022 – July 2023 · On-site</div>
+        <ul>
+          <li>Contributed to end-to-end testing of web, API, and mobile applications for diverse clients.</li>
+          <li>Authored and executed detailed test cases, tracking defects via Jira and Zenhub.</li>
+          <li>Performed functional, regression, integration, and compatibility testing across browsers and platforms.</li>
+          <li>Participated in all Agile ceremonies, providing regular status updates to the team.</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="describe-tag"><span class="kw">describe</span>(<span class="str">'Projects'</span>, () => {</div>
+    <h2 class="section-title"><span class="check">✓</span> Test cases (it blocks)</h2>
+    <div class="project-grid">
+
+      <div class="project-card">
+        <div class="it-tag"><span class="kw">it</span>('should validate the payment gateway')</div>
+        <h3>Automated Payment Gateway Testing</h3>
+        <p>Fintech & medical project — designed automation scripts for fintech platforms using Cypress and Playwright.</p>
+        <div class="status"><div class="sq"></div>Cypress · Playwright · Fintech</div>
+      </div>
+
+      <div class="project-card">
+        <div class="it-tag"><span class="kw">it</span>('should secure the mobile banking flow')</div>
+        <h3>Mobile Banking Application QA</h3>
+        <p>Android & iOS — automated test cases with Appium to validate functional and security features like biometric login.</p>
+        <div class="status"><div class="sq"></div>Appium · Android/iOS · Security</div>
+      </div>
+
+      <div class="project-card">
+        <div class="it-tag"><span class="kw">it</span>('should hold up under high traffic')</div>
+        <h3>Performance Testing — E-commerce Platform</h3>
+        <p>Used JMeter and Gatling to performance test a high-traffic e-commerce platform, identifying bottlenecks and improving scalability.</p>
+        <div class="status"><div class="sq"></div>JMeter · Gatling · Performance</div>
+      </div>
+
+      <div class="project-card">
+        <div class="it-tag"><span class="kw">it</span>('should resist common vulnerabilities')</div>
+        <h3>Security Testing — SaaS Platform</h3>
+        <p>Conducted penetration testing with Burp Suite and OWASP ZAP to identify critical vulnerabilities and strengthen platform security.</p>
+        <div class="status"><div class="sq"></div>Burp Suite · OWASP ZAP · Security</div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="education">
+    <div class="describe-tag"><span class="kw">describe</span>(<span class="str">'Education & Certifications'</span>, () => {</div>
+    <h2 class="section-title"><span class="check">✓</span> Setup</h2>
+    <div class="edu-grid">
+      <div>
+        <div class="skill-cat" style="margin-top:0;">Education</div>
+        <div class="edu-item">
+          <div class="deg">B.Sc. in Computer Science</div>
+          <div class="school">Northern University Bangladesh, Dhaka</div>
+          <div class="yrs">2019 – 2022</div>
+        </div>
+        <div class="edu-item">
+          <div class="deg">Diploma in Computer Science</div>
+          <div class="school">Bangladesh Technical Education Board, Dhaka</div>
+          <div class="yrs">2015 – 2019</div>
+        </div>
+      </div>
+      <div>
+        <div class="skill-cat" style="margin-top:0;">Certifications</div>
+        <div class="edu-item">
+          <div class="deg">Postman API Fundamentals</div>
+          <div class="yrs">2022</div>
+        </div>
+        <div class="edu-item">
+          <div class="deg">Advanced Programming Language — Python</div>
+          <div class="yrs">2020</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="describe-tag"><span class="kw">describe</span>(<span class="str">'Contact'</span>, () => {</div>
+    <div class="summary-box">
+      <div class="top-line">✓ Suite passed — 6 of 6 assertions</div>
+      <h2>Let's talk about your next release.</h2>
+      <div class="meta">contact.spec.js · Bakalia, Chattogram, Bangladesh</div>
+      <div class="contact-row">
+        <a href="mailto:kibriasarawar@gmail.com" class="btn primary">Email me</a>
+        <a href="tel:+8801852821994" class="btn ghost">Call</a>
+        <a href="https://www.linkedin.com/in/kibriasarawar/" class="btn ghost" target="_blank">LinkedIn</a>
+        <a href="https://github.com/kibriasarawar" class="btn ghost" target="_blank">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  built &amp; tested by hand · no flaky assertions were harmed
+</footer>
+
+<script>
+  const sections = document.querySelectorAll('section[id]');
+  const tickerLog = document.getElementById('ticker-log');
+  const logged = new Set();
+
+  const labels = {
+    about: "✓ about.spec.js",
+    skills: "✓ skills.spec.js",
+    experience: "✓ experience.spec.js",
+    projects: "✓ projects.spec.js",
+    education: "✓ education.spec.js",
+    contact: "✓ contact.spec.js"
+  };
+
+  function updateTicker(id){
+    if(logged.has(id)) return;
+    logged.add(id);
+    const span = document.createElement('span');
+    span.textContent = labels[id];
+    tickerLog.appendChild(span);
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('in');
+        if(entry.target.id) updateTicker(entry.target.id);
+      }
+    });
+  }, { threshold: 0.2 });
+
+  sections.forEach(s => observer.observe(s));
+
+  document.querySelector('#ticker-log .pending').textContent = '$ npm run test:portfolio — watching...';
+</script>
+
+</body>
+</html>
